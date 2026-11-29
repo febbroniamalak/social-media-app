@@ -1,0 +1,32 @@
+<aside
+    class="w-full text-sm sticky top-20 bg-white rounded-2xl shadow-sm border border-slate-100 p-2.5 flex flex-col gap-1">
+
+    <button type="button" (click)="filterService.filter.set('feed')"
+        class="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 font-semibold cursor-pointer transition-colors"
+        [class]="filterService.filter() === 'feed' ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50'">
+        <i class="fa-regular fa-newspaper"></i>
+        Feed
+    </button>
+
+    <button type="button" (click)="filterService.filter.set('mine')"
+        class="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 font-semibold cursor-pointer transition-colors"
+        [class]="filterService.filter() === 'mine' ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50'">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        My Posts
+    </button>
+
+    <button type="button" (click)="filterService.filter.set('community')"
+        class="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 font-semibold cursor-pointer transition-colors"
+        [class]="filterService.filter() === 'community' ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50'">
+        <i class="fa-solid fa-earth-americas"></i>
+        Community
+    </button>
+
+    <button type="button" (click)="filterService.filter.set('saved')"
+        class="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 font-semibold cursor-pointer transition-colors"
+        [class]="filterService.filter() === 'saved' ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50'">
+        <i class="fa-regular fa-bookmark"></i>
+        Saved
+    </button>
+
+</aside>

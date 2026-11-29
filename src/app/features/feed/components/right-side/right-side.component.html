@@ -1,0 +1,65 @@
+<aside
+    class="bg-white sticky top-20 max-h-[calc(100vh-6rem)] [scrollbar-width:thin] [scrollbar-color:#E9ECEF_transparent] overflow-y-auto overflow-x-hidden rounded-2xl shadow-sm border border-slate-100 p-4 font-sans">
+    <div class="flex items-center justify-between mb-4 px-1">
+        <div class="flex items-center gap-1">
+            <i class="fa-solid fa-user-group text-blue-600 text-[1.1rem]"></i>
+            <h2 class="font-bold text-slate-900 text-[17px]">Suggested Friends</h2>
+        </div>
+        <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2.5 py-1 rounded-full">{{ filteredUsers.length
+            }}</span>
+    </div>
+
+    <div class="relative mb-4">
+        <div class="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
+        </div>
+        <input type="text" [(ngModel)]="searchText"
+            class="bg-white border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 block w-full ps-10 p-2.5 placeholder-slate-400 outline-none transition-all"
+            placeholder="Search friends..." aria-label="Search friends" />
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 px-0.5 pb-1">
+        @for (user of visibleUsers; track user._id) {
+        <div class="min-w-0 p-3 border border-slate-200 rounded-2xl bg-white hover:border-slate-300 transition-colors">
+            <div class="flex items-start gap-3">
+                <img [src]="user.photo" [alt]="user.name" [routerLink]="['/profile', user._id]"
+                    class="w-11 h-11 rounded-full object-cover shrink-0 bg-slate-100 border border-slate-100 cursor-pointer" />
+
+                <div class="flex-1 min-w-0 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-1 mt-0.5 min-w-0">
+                        <div class="flex flex-col min-w-0">
+                            <span [routerLink]="['/profile', user._id]"
+                                class="text-[14px] font-bold text-slate-900 truncate leading-tight cursor-pointer">{{
+                                user.name }}</span>
+                            <span class="text-[13px] text-slate-500 truncate leading-tight mt-0.5">@{{ user.username
+                                }}</span>
+                        </div>
+                        <button type="button" (click)="follow(user)" [disabled]="user.loading"
+                            class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-bold rounded-xl cursor-pointer disabled:opacity-60"
+                            [class]="user.isFollowing ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'">
+                            <i class="fa-solid text-[10px]"
+                                [class]="user.isFollowing ? 'fa-user-check' : 'fa-user-plus'"></i>
+                            {{ user.isFollowing ? 'Following' : 'Follow' }}
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">{{
+                            user.followersCount ?? 0 }} followers</span>
+                        @if (user.mutualFollowersCount) {
+                        <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">{{
+                            user.mutualFollowersCount }} mutual</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+
+    @if (visibleCount < filteredUsers.length) { <button type="button" (click)="viewMore()"
+        class="w-full cursor-pointer mt-3 py-2.5 bg-white border border-slate-200 rounded-xl text-[14px] font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all outline-none focus:ring-4 focus:ring-slate-100">
+        View more
+        </button>
+        }
+</aside>

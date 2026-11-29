@@ -1,0 +1,257 @@
+<section>
+    <!-- create post -->
+    <form #form (submit)="submitForm($event , form)"
+        class="w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-4 font-sans flex flex-col">
+        <div class="flex items-center gap-3 mb-3">
+            <img [src]="user?.photo" [alt]="user?.name"
+                class="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-100 border border-slate-100" />
+
+            <div>
+                <span class="text-[15px] font-bold text-slate-900 leading-tight">{{ user?.name }}</span>
+
+                <div
+                    class="flex p-1 w-fit items-center gap-1 bg-slate-100 border border-slate-200 text-slate-700 text-sm rounded-lg">
+                    <i class="fa-solid fa-earth-americas text-[11px] text-slate-500"></i>
+
+                    <select [formControl]="privacy"
+                        class="border-none bg-transparent cursor-pointer ring-0 py-0 px-1 text-xs text-slate-600 outline-none">
+                        <option value="public">public</option>
+                        <option value="following">followers</option>
+                        <option value="only_me">only me</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <textarea [formControl]="content"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-[15px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-50 focus:border-blue-300 transition-all resize-y min-h-30"
+                placeholder="What's on your mind...?" aria-label="Create a new post"></textarea>
+        </div>
+
+        <hr class="border-t border-slate-200 mb-4" />
+        @if(imgUrl){
+        <div class="relative overflow-hidden mb-4 rounded-2xl border border-slate-200">
+            <img [src]="imgUrl" class="w-full max-h-[400px] object-contain bg-slate-50" alt="Selected image preview" />
+
+            <button type="button" (click)="removeImage()"
+                class="absolute top-3 end-3 cursor-pointer w-8 h-8 flex items-center justify-center rounded-full bg-slate-900/60 text-white hover:bg-slate-900/80 backdrop-blur-sm transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        }
+
+        <div class="flex items-center justify-between">
+            <input (change)="changeImg($event)" type="file" id="file" class="hidden" />
+            <label for="file"
+                class="flex cursor-pointer items-center gap-2 text-slate-600 hover:bg-slate-50 px-2 py-1.5 rounded-lg transition-colors group">
+                <i
+                    class="fa-regular fa-image text-[#22c55e] text-[1.1rem] group-hover:scale-110 transition-transform"></i>
+                <span class="text-[14px] font-semibold text-slate-600">Photo/video</span>
+            </label>
+
+            <button
+                class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-bold text-[14px] flex items-center gap-2 focus:ring-4 focus:ring-blue-100 outline-none transition-colors">
+                Post
+                <i class="fa-regular fa-paper-plane text-sm"></i>
+            </button>
+        </div>
+    </form>
+
+
+
+    <!-- timeline -->
+    @for(post of postsList; track post._id ){
+
+    <div class="bg-white rounded-2xl my-3 shadow-sm border border-slate-200 p-4 font-sans">
+        <!-- user details -->
+        <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center gap-3">
+                <img [src]="post.user.photo" [alt]="post.user.name" [routerLink]="['/profile', post.user._id]"
+                    class="size-10 rounded-full object-cover shrink-0 bg-slate-100 border border-slate-100 cursor-pointer" />
+
+                <div>
+                    <span [routerLink]="['/profile', post.user._id]"
+                        class="text-[15px] font-bold text-slate-900 leading-tight cursor-pointer">{{post.user.name}}</span>
+
+                    <div class="flex items-center text-[13px] text-slate-500 mt-0.5 gap-1">
+                        <span class="hover:underline cursor-pointer">@{{post.user.username}}</span>
+                        <span>&middot;</span>
+                        <span class="cursor-pointer">{{ post.createdAt | date:'medium' }}</span> <span>&middot;</span>
+
+                        <div
+                            class="p-0 w-fit items-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm rounded-lg transition-colors">
+                            <select [disabled]="post.user._id !== userId"
+                                class="border-none bg-transparent cursor-pointer ring-0 py-0 px-2 text-xs text-slate-600 outline-none">
+                                <option [selected]="post.privacy === 'public'" value="public">public</option>
+                                <option [selected]="post.privacy === 'following'" value="following">followers
+                                </option>
+                                <option [selected]="post.privacy === 'only_me'" value="only_me">only me</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative group">
+                <button id="dropdownMenuIconButton" data-dropdown-toggle="dropdownDots"
+                    class="text-slate-600 bg-white box-border border border-transparent hover:bg-slate-100 focus:ring-4 focus:ring-slate-100 font-medium leading-5 rounded-lg text-sm p-2 focus:outline-none transition-colors"
+                    type="button">
+                    <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-width="3"
+                            d="M12 6h.01M12 12h.01M12 18h.01" />
+                    </svg>
+                </button>
+
+                <!-- Dropdown menu -->
+                <div id="dropdownDots"
+                    class="z-30 hidden group-hover:block absolute end-0 bg-white border border-slate-100 rounded-xl shadow-lg shadow-slate-200/50 w-44 mt-1">
+                    <ul class="p-2 text-sm text-slate-700 font-medium" aria-labelledby="dropdownMenuIconButton">
+                        <li>
+                            <button (click)="toggleBookmark(post)"
+                                class="inline-flex items-center w-full p-2 hover:bg-slate-50 hover:text-slate-900 rounded-lg transition-colors">
+                                {{ post.bookmarked ? 'Unsave Post' : 'Save Post' }}
+                            </button>
+                        </li>
+                        @if(post.user._id=== userId){
+                        <li>
+                            <button
+                                class="inline-flex items-center w-full p-2 hover:bg-slate-50 hover:text-slate-900 rounded-lg transition-colors">
+                                Edit post
+                            </button>
+                        </li>
+                        <li>
+                            <button (click)="deletePostItem(post._id)"
+                                class="inline-flex text-red-600 items-center w-full p-2 hover:bg-red-50 rounded-lg transition-colors">
+                                Delete post
+                            </button>
+                        </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- post content -->
+        <div [routerLink]="['/details',post._id ]"
+            class="cursor-pointer text-[15px] text-slate-900 mb-4 leading-relaxed">
+            @if (post.body) {<p>{{post.body}}</p>}
+
+            @if (post.sharedPost) {
+            <div class="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                <div class="flex items-center gap-2 mb-2">
+                    <img [src]="post.sharedPost.user.photo" alt=""
+                        class="size-8 rounded-full object-cover bg-slate-200" />
+                    <div>
+                        <p class="text-sm font-semibold text-slate-900">{{ post.sharedPost.user.name }}</p>
+                        <p class="text-xs text-slate-500">{{ post.sharedPost.createdAt | date: 'MMM d, y' }}</p>
+                    </div>
+                </div>
+
+                @if (post.sharedPost.body) {
+                <p class="text-sm text-slate-700">{{ post.sharedPost.body }}</p>
+                }
+
+                @if (post.sharedPost.image) {
+                <img [src]="post.sharedPost.image" alt="" class="mt-2 w-full rounded-xl object-cover max-h-96" />
+                }
+            </div>
+            }
+
+            @if(post.image){
+            <img [src]="post.image"
+                class="w-full max-h-90 object-cover rounded-xl border border-slate-100 shadow-sm mt-3" alt="" />
+            }
+        </div>
+
+
+        <!-- like share comments counts & view details -->
+        <div class="flex items-center justify-between text-[13px] text-slate-500 mb-3 px-1">
+            <div class="flex items-center gap-1.5 cursor-pointer">
+                <div class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px]">
+                    <i class="fa-solid fa-thumbs-up"></i>
+                </div>
+                <span>{{post.likesCount}} likes</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="cursor-pointer">{{ post.sharesCount ?? 0 }} shares</span>
+                <span (click)="showComments(post)" class="cursor-pointer">{{post.commentsCount}} comments</span>
+            </div>
+        </div>
+
+        <hr class="border-t border-slate-200 mb-1" />
+
+        <!-- buttons like - comment - share -->
+        <div class="flex items-center justify-between px-1 py-1">
+            <button (click)="toggleLike(post)"
+                class="flex-1 cursor-pointer flex items-center justify-center gap-2 font-semibold text-[14px] hover:bg-slate-50 py-2 rounded-lg transition-colors"
+                [class]="isLiked(post) ? 'text-blue-600' : 'text-slate-600'">
+                <i class="text-lg" [class]="isLiked(post) ? 'fa-solid fa-thumbs-up' : 'fa-regular fa-thumbs-up'"></i>
+                Like
+            </button>
+            <button (click)="showComments(post)"
+                class="flex-1 flex cursor-pointer items-center justify-center gap-2 text-slate-600 font-semibold text-[14px] hover:bg-slate-50 py-2 rounded-lg transition-colors">
+                <i class="fa-regular fa-message text-lg"></i>
+                Comment
+            </button>
+            <button (click)="openShare(post)"
+                class="flex-1 flex cursor-pointer items-center justify-center gap-2 text-slate-600 font-semibold text-[14px] hover:bg-slate-50 py-2 rounded-lg transition-colors">
+                <i class="fa-solid fa-share text-lg"></i>
+                Share
+            </button>
+        </div>
+
+
+
+    </div>
+
+    }
+
+
+    @if (openCommentsPostId) {
+    <div class="fixed inset-0 z-60 flex items-center justify-center bg-black/50 px-4" (click)="closeModal()">
+        <div class="bg-white rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col shadow-xl"
+            (click)="$event.stopPropagation()">
+
+            <div class="flex items-center justify-between p-4 border-b border-slate-100">
+                <h3 class="font-bold text-slate-900">Comments</h3>
+                <button type="button" (click)="closeModal()" class="text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto p-3">
+                <app-comments-post [postId]="openCommentsPostId"></app-comments-post>
+            </div>
+        </div>
+    </div>
+    }
+
+    @if (sharePostId) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="closeShare()">
+        <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl" (click)="$event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-900">Share post</h3>
+                <button type="button" (click)="closeShare()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <textarea [(ngModel)]="shareText" rows="3" placeholder="Say something about this post (optional)..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 resize-none"></textarea>
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" (click)="closeShare()"
+                    class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" (click)="confirmShare()" [disabled]="sharing"
+                    class="px-4 py-2 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-70 cursor-pointer">
+                    {{ sharing ? 'Sharing...' : 'Share now' }}
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</section>

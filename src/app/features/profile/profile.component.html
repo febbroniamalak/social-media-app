@@ -1,0 +1,250 @@
+<section class="min-h-screen bg-[#eef1f6] pt-20 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 font-sans">
+
+        <!-- ============ header ============ -->
+        <div class="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden mb-5">
+
+            <!-- cover -->
+            <div
+                class="relative h-40 sm:h-48 bg-[linear-gradient(110deg,#1f2a44_0%,#2b3a5c_30%,#2a4a77_62%,#5f90bb_100%)]">
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_25%_30%,rgba(255,255,255,0.14),transparent_45%)]">
+                </div>
+            </div>
+
+            <div class="px-5 sm:px-8 pb-6">
+
+                <!-- avatar + name + action -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+
+                    <div class="relative shrink-0 w-fit -mt-12 sm:-mt-14">
+                        <img [src]="shown?.photo" [alt]="shown?.name"
+                            class="size-24 sm:size-28 rounded-full object-cover ring-4 ring-white shadow-md bg-slate-100"
+                            [class.opacity-50]="isUploading" />
+
+                        @if (isOwn) {
+                        <label for="photoInput"
+                            class="absolute bottom-1 right-1 size-8 rounded-full bg-blue-600 text-white flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors">
+                            <i class="fa-solid fa-camera text-xs"></i>
+                        </label>
+                        <input id="photoInput" type="file" accept="image/*" class="hidden"
+                            (change)="onPhotoSelected($event)" />
+                        }
+                    </div>
+
+                    <div class="min-w-0 sm:pt-1">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight truncate">{{
+                            shown?.name }}</h1>
+                        <p class="text-slate-500">@{{ shown?.username }}</p>
+                    </div>
+
+                    <div class="sm:ml-auto">
+                        @if (isOwn) {
+                        <a routerLink="/change"
+                            class="inline-flex items-center gap-2 px-5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                            <i class="fa-solid fa-gear text-slate-400"></i>
+                            Settings
+                        </a>
+                        } @else if (profile) {
+                        <button type="button" (click)="toggleFollow()" [disabled]="followLoading"
+                            class="px-6 py-2 rounded-xl text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60"
+                            [class]="profile.isFollowing ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-blue-600 text-white hover:bg-blue-700'">
+                            {{ profile.isFollowing ? 'Following' : 'Follow' }}
+                        </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- stats row -->
+                <div class="grid grid-cols-4 mt-6 pt-5 border-t border-slate-100 text-center">
+                    <div>
+                        <p class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ posts.length }}</p>
+                        <p class="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-500 uppercase">Posts</p>
+                    </div>
+                    <div class="border-l border-slate-100">
+                        <p class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ shown?.followersCount ?? 0 }}
+                        </p>
+                        <p class="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-500 uppercase">Followers
+                        </p>
+                    </div>
+                    <div class="border-l border-slate-100">
+                        <p class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ shown?.followingCount ?? 0 }}
+                        </p>
+                        <p class="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-500 uppercase">Following
+                        </p>
+                    </div>
+                    <div class="border-l border-slate-100">
+                        <p class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ savedPosts.length }}</p>
+                        <p class="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-500 uppercase">Bookmarks
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ two columns ============ -->
+        <div class="grid lg:grid-cols-[320px_minmax(0,1fr)] gap-5 items-start">
+
+            <!-- About -->
+            <aside class="lg:sticky lg:top-20 rounded-2xl bg-white border border-slate-200 shadow-sm p-5">
+                <h2 class="text-sm font-bold text-slate-900 mb-4">About</h2>
+
+                <div class="space-y-4 text-sm">
+                    @if (shown?.email) {
+                    <div class="flex items-start gap-3">
+                        <span
+                            class="size-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xs text-slate-500">Email</p>
+                            <p class="font-semibold text-slate-800 break-all">{{ shown?.email }}</p>
+                        </div>
+                    </div>
+                    }
+
+                    @if (shown?.createdAt) {
+                    <div class="flex items-start gap-3">
+                        <span
+                            class="size-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-regular fa-calendar"></i>
+                        </span>
+                        <div>
+                            <p class="text-xs text-slate-500">Joined</p>
+                            <p class="font-semibold text-slate-800">{{ shown?.createdAt | date:'MMMM y' }}</p>
+                        </div>
+                    </div>
+                    }
+
+                    @if (shown?.dateOfBirth) {
+                    <div class="flex items-start gap-3">
+                        <span
+                            class="size-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-cake-candles"></i>
+                        </span>
+                        <div>
+                            <p class="text-xs text-slate-500">Birthday</p>
+                            <p class="font-semibold text-slate-800">{{ shown?.dateOfBirth | date:'mediumDate' }}</p>
+                        </div>
+                    </div>
+                    }
+
+                    @if (shown?.gender) {
+                    <div class="flex items-start gap-3">
+                        <span
+                            class="size-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-regular fa-user"></i>
+                        </span>
+                        <div>
+                            <p class="text-xs text-slate-500">Gender</p>
+                            <p class="font-semibold text-slate-800 capitalize">{{ shown?.gender }}</p>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </aside>
+
+            <!-- tabs + posts -->
+            <div class="min-w-0">
+
+                <div class="flex items-center bg-white rounded-2xl shadow-sm border border-slate-200 p-2 mb-4">
+                    <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1">
+                        <button type="button" (click)="activeTab = 'posts'"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors"
+                            [class]="activeTab === 'posts' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+                            <i class="fa-regular fa-file-lines"></i>
+                            My Posts
+                            <span class="text-xs opacity-70">{{ posts.length }}</span>
+                        </button>
+
+                        @if (isOwn) {
+                        <button type="button" (click)="activeTab = 'saved'"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors"
+                            [class]="activeTab === 'saved' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+                            <i class="fa-regular fa-bookmark"></i>
+                            Saved
+                            <span class="text-xs opacity-70">{{ savedPosts.length }}</span>
+                        </button>
+                        }
+                    </div>
+                </div>
+
+                @for (post of currentList; track post._id) {
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 mb-3 overflow-hidden">
+
+                    <div class="flex items-center justify-between px-5 pt-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img [src]="post.user?.photo" [alt]="post.user?.name"
+                                class="size-10 rounded-full object-cover shrink-0 bg-slate-100 border border-slate-100" />
+                            <div class="min-w-0">
+                                <span class="block text-sm font-bold text-slate-900 leading-tight truncate">{{
+                                    post.user?.name }}</span>
+                                <span class="block text-xs text-slate-500 truncate">@{{ post.user?.username }}</span>
+                            </div>
+                        </div>
+
+                        <a [routerLink]="['/details', post._id]"
+                            class="text-xs font-semibold text-blue-600 hover:text-blue-700 shrink-0">View details</a>
+                    </div>
+
+                    <div [routerLink]="['/details', post._id]" class="px-5 py-3 cursor-pointer">
+                        @if (post.body) {
+                        <p class="text-sm text-slate-800 leading-relaxed">{{ post.body }}</p>
+                        }
+                        @if (post.image) {
+                        <img [src]="post.image" alt="post image"
+                            class="w-full max-h-96 object-cover rounded-xl border border-slate-100 mt-3" />
+                        }
+                    </div>
+                    <div
+                        class="flex items-center justify-between px-5 py-3 border-t border-slate-100 text-xs text-slate-500">
+
+                        <div class="flex items-center gap-1">
+                            <button type="button" (click)="toggleLike(post)"
+                                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer transition-colors"
+                                [class]="isLiked(post) ? 'text-blue-600 font-semibold' : ''">
+                                <i class="text-blue-600"
+                                    [class]="isLiked(post) ? 'fa-solid fa-thumbs-up' : 'fa-regular fa-thumbs-up'"></i>
+                                {{ post.likesCount }}
+                            </button>
+
+
+                            <button type="button" (click)="showComments(post)"
+                                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer transition-colors">
+                                <i class="fa-regular fa-comment text-blue-600"></i>
+                                {{ post.commentsCount }}
+                            </button>
+                        </div>
+
+                        <button type="button" (click)="toggleSave(post)"
+                            [title]="isSaved(post) ? 'Remove from saved' : 'Save post'"
+                            class="size-8 flex items-center justify-center rounded-full hover:bg-slate-100 cursor-pointer transition-colors">
+                            <i
+                                [class]="isSaved(post) ? 'fa-solid fa-bookmark text-blue-600' : 'fa-regular fa-bookmark text-slate-500'"></i>
+                        </button>
+                    </div>
+                </div>
+                } @empty {
+                <p class="p-8 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
+                    {{ activeTab === 'posts' ? 'No posts yet' : 'No saved posts yet' }}
+                </p>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (openCommentsPostId) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="closeModal()">
+        <div class="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white p-4 shadow-xl"
+            (click)="$event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-900">Comments</h3>
+                <button type="button" (click)="closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <app-comments-post [postId]="openCommentsPostId" />
+        </div>
+    </div>
+    }
+</section>

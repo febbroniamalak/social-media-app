@@ -1,0 +1,150 @@
+<section class="border border-slate-200 rounded-2xl p-4 bg-white" aria-label="Comments">
+    <div class="flex items-center gap-2 mb-4">
+        <h3 class="font-bold text-[15px] text-slate-900">Comments</h3>
+        <span class="bg-blue-50 text-blue-600 text-[12px] font-bold px-2 py-0.5 rounded-full">{{ commentsList.length
+            }}</span>
+    </div>
+
+    @for (comment of commentsList; track comment._id) {
+    <div class="flex gap-2 mb-4">
+        <img [src]="comment.commentCreator?.photo" [alt]="comment.commentCreator?.name"
+            class="w-8 h-8 rounded-full object-cover shrink-0 mt-1 bg-slate-100 border border-slate-100" />
+
+        <div class="flex-1 min-w-0">
+            <div class="bg-slate-100 rounded-2xl rounded-tl-none px-3.5 py-2.5 w-fit max-w-full">
+                <span class="block text-[13px] font-bold text-slate-900">{{ comment.commentCreator?.name }}</span>
+                <div class="text-[12px] text-slate-500 mb-1">
+                    @{{ comment.commentCreator?.username }} &middot; {{ comment.createdAt | date:'medium' }}
+                </div>
+
+                @if (comment.editing) {
+                <textarea [(ngModel)]="comment.editText" rows="2"
+                    class="w-full min-w-60 bg-white border border-slate-200 rounded-lg p-2 text-[14px] outline-none resize-none"></textarea>
+                <div class="flex gap-3 mt-1 text-[12px] font-semibold">
+                    <button type="button" (click)="saveEdit(comment)" class="text-blue-600 cursor-pointer">Save</button>
+                    <button type="button" (click)="cancelEdit(comment)"
+                        class="text-slate-500 cursor-pointer">Cancel</button>
+                </div>
+                } @else {
+                <p class="text-[14px] text-slate-800 leading-relaxed wrap-break-word">{{ comment.content }}</p>
+                }
+            </div>
+
+            @if (comment.image) {
+            <img [src]="comment.image" alt="comment image"
+                class="mt-2 max-h-60 rounded-xl border border-slate-100 object-contain" />
+            }
+
+            <div class="flex items-center gap-3 mt-1 ml-2 text-[12px] text-slate-500 font-semibold">
+                <button type="button" (click)="toggleLike(comment)" class="cursor-pointer transition-colors"
+                    [class]="isLiked(comment) ? 'text-blue-600' : 'hover:text-blue-600'">
+                    Like {{ comment.likes?.length ?? 0 }}
+                </button>
+                <button type="button" (click)="toggleReplyBox(comment)"
+                    class="cursor-pointer hover:text-slate-700">Reply</button>
+
+                @if (comment.commentCreator?._id === userId) {
+                <button type="button" (click)="startEdit(comment)"
+                    class="cursor-pointer hover:text-slate-700">Edit</button>
+                <button type="button" (click)="deleteComment(comment)"
+                    class="cursor-pointer text-red-500 hover:text-red-600">Delete</button>
+                }
+            </div>
+
+            @if (comment.repliesCount > 0) {
+            <button type="button" (click)="toggleReplies(comment)"
+                class="mt-1 ml-2 text-[12px] font-semibold text-blue-600 cursor-pointer">
+                {{ comment.showReplies ? 'Hide replies' : 'View ' + comment.repliesCount + ' replies' }}
+            </button>
+            }
+
+            @if (comment.replyOpen) {
+            <div class="flex gap-2 mt-2">
+                <input type="text" [(ngModel)]="comment.replyText" (keyup.enter)="sendReply(comment)"
+                    placeholder="Write a reply..."
+                    class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-[13px] outline-none focus:ring-2 focus:ring-blue-100" />
+                <button type="button" (click)="sendReply(comment)" [disabled]="!comment.replyText?.trim()"
+                    class="px-3 rounded-full bg-blue-600 text-white text-[12px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    Send
+                </button>
+            </div>
+            }
+
+            @if (comment.showReplies) {
+            <div class="mt-2 ml-2 pl-3 border-l-2 border-slate-100">
+                @if (comment.loadingReplies) {
+                <p class="text-[12px] text-slate-500">Loading...</p>
+                }
+
+                @for (reply of comment.replies; track reply._id) {
+                <div class="flex gap-2 mb-3">
+                    <img [src]="reply.commentCreator?.photo" [alt]="reply.commentCreator?.name"
+                        class="w-7 h-7 rounded-full object-cover shrink-0 mt-1 bg-slate-100 border border-slate-100" />
+
+                    <div class="flex-1 min-w-0">
+                        <div class="bg-slate-100 rounded-2xl rounded-tl-none px-3 py-2 w-fit max-w-full">
+                            <span class="block text-[12px] font-bold text-slate-900">{{ reply.commentCreator?.name
+                                }}</span>
+                            <div class="text-[11px] text-slate-500 mb-0.5">{{ reply.createdAt | date:'medium' }}</div>
+                            <p class="text-[13px] text-slate-800 wrap-break-word">{{ reply.content }}</p>
+                        </div>
+
+                        <div class="flex items-center gap-3 mt-1 ml-2 text-[11px] text-slate-500 font-semibold">
+                            <button type="button" (click)="toggleLike(reply)" class="cursor-pointer transition-colors"
+                                [class]="isLiked(reply) ? 'text-blue-600' : 'hover:text-blue-600'">
+                                Like {{ reply.likes?.length ?? 0 }}
+                            </button>
+                            @if (reply.commentCreator?._id === userId) {
+                            <button type="button" (click)="deleteComment(reply, comment)"
+                                class="cursor-pointer text-red-500 hover:text-red-600">Delete</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+    }
+
+    <!-- Create Comment -->
+    <div class="flex gap-2 mt-4">
+        <img [src]="user?.photo" [alt]="user?.name"
+            class="w-8 h-8 rounded-full object-cover shrink-0 mt-1 bg-slate-100 border border-slate-100" />
+
+        <div
+            class="flex-1 bg-slate-100 border border-transparent focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50 focus-within:bg-white transition-all rounded-2xl p-2 flex flex-col">
+            <textarea [(ngModel)]="commentContent"
+                class="w-full bg-transparent border-none text-[14px] text-slate-800 placeholder-slate-500 resize-none outline-none px-2 pt-1 pb-3 min-h-15"
+                [placeholder]="'Comment as ' + (user?.name ?? '')"></textarea>
+
+            @if (imagePreviewUrl) {
+            <div class="relative px-2 pb-3 w-fit">
+                <img [src]="imagePreviewUrl" alt="Selected comment image"
+                    class="max-h-60 max-w-full rounded-xl object-contain" />
+                <button type="button" (click)="removeImage(fileInput)"
+                    class="absolute top-1 right-3 size-6 flex items-center justify-center rounded-full bg-slate-900/60 text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            }
+
+            <div class="flex items-center justify-between px-1">
+                <label
+                    class="flex cursor-pointer items-center gap-2 text-slate-600 hover:bg-slate-200/60 px-2 py-1.5 rounded-lg transition-colors group">
+                    <input #fileInput type="file" accept="image/*" class="hidden" (change)="onImageSelected($event)" />
+                    <i
+                        class="fa-regular fa-image text-[#22c55e] text-[1.1rem] group-hover:scale-110 transition-transform"></i>
+                    <span class="text-[14px] font-semibold text-slate-600">Photo</span>
+                </label>
+
+                <button type="button" (click)="createComment(fileInput)"
+                    [disabled]="!commentContent.trim() && !selectedImage"
+                    class="w-8 cursor-pointer h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-paper-plane text-[13px]"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>

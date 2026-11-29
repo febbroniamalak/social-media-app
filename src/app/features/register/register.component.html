@@ -1,0 +1,290 @@
+<div class="min-h-screen w-full bg-gray-50 flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-xl bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+
+        <!-- Header -->
+        <div class="mb-8 text-center">
+            <h2 class="text-3xl font-bold text-gray-900 tracking-tight">
+                Create a new account
+            </h2>
+            <p class="mt-2 text-sm text-gray-500">
+                Join us today. It's quick and easy.
+            </p>
+        </div>
+
+        <form [formGroup]="registerForm" class="space-y-5" (ngSubmit)="submitForm()">
+
+            <!-- Full Name -->
+            <div>
+                <label for="fullname" class="block text-sm font-medium text-gray-700 mb-2">
+                    Full name
+                </label>
+
+                <div class="relative">
+                    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+                        <svg class="w-4.5 h-4.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
+                            viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                    </div>
+
+                    <input type="text" id="fullname" name="name" formControlName="name" placeholder="John Doe" required
+                        [class.border-red-500]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched"
+                        class="block w-full ps-10 pe-3 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 shadow-sm outline-none transition placeholder:text-gray-400" />
+                </div>
+
+                <!-- Alert -->
+                @if (registerForm.get('name')?.invalid && registerForm.get('name')?.touched) {
+                <div class="flex items-center gap-1.5 mt-1.5 px-1 text-xs text-red-600" role="alert">
+                    @if (registerForm.get('name')?.hasError('required')) {
+                    Please enter your full name.
+                    }
+                    @else if (registerForm.get('name')?.hasError('minlength')) {
+                    Full name must contain at least 3 characters.
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Username -->
+            <div>
+                <label for="username" class="block mb-2 text-sm font-medium text-gray-700">
+                    Username
+                </label>
+
+                <div class="relative">
+                    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+                        <svg class="w-4.5 h-4.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
+                            viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 3.75c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+                        </svg>
+                    </div>
+
+                    <input type="text" id="username" name="username" formControlName="username" placeholder="john_doe"
+                        required
+                        [class.border-red-500]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched"
+                        class="block w-full ps-10 pe-3 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 shadow-sm outline-none transition placeholder:text-gray-400" />
+                </div>
+
+
+                @if (registerForm.get('username')?.touched && registerForm.get('username')?.invalid) {
+                <p class="mt-1 text-xs text-red-600">Username is required (at least 3 characters).</p>
+                }
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label for="email" class="block mb-2 text-sm font-medium text-gray-700">Your email</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+                        <svg class="w-4.5 h-4.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
+                            viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                        </svg>
+                    </div>
+                    <input
+                        [class.border-red-300]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
+                        type="email" id="email" formControlName="email"
+                        class="block w-full ps-10 pe-3 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 shadow-sm outline-none transition placeholder:text-gray-400"
+                        placeholder="name@gmail.com">
+                </div>
+
+                <!-- alert -->
+                @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+                <div class="flex items-center gap-1.5 mt-1.5 px-1 text-xs text-red-600" role="alert">
+                    @if(registerForm.get('email')?.hasError('required')){Please enter your email address.}
+                    @else if (registerForm.get('email')?.hasError('email')){Please enter a valid email address}
+                </div>
+                }
+            </div>
+
+            <!-- Date of Birth -->
+            <div>
+                <label for="dob" class="block mb-2 text-sm font-medium text-gray-700">
+                    Date of birth
+                </label>
+
+                <div class="relative">
+                    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+                        <svg class="w-4.5 h-4.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
+                            viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                        </svg>
+                    </div>
+
+                    <input
+                        [class.border-red-300]="registerForm.get('dateOfBirth')?.invalid && registerForm.get('dateOfBirth')?.touched"
+                        id="dob" type="date" formControlName="dateOfBirth"
+                        class="block cursor-pointer w-full ps-10 pe-3 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 shadow-sm outline-none transition"
+                        required />
+                </div>
+
+                <!-- alert -->
+                @if (registerForm.get('dateOfBirth')?.invalid && registerForm.get('dateOfBirth')?.touched) {
+                <div class="flex items-center gap-1.5 mt-1.5 px-1 text-xs text-red-600" role="alert">
+                    Select your date of birth. You can change who can see this later.
+                </div>
+                }
+            </div>
+
+            <!-- Gender -->
+            <div>
+                <label class="block mb-2 text-sm font-medium text-gray-700">
+                    Gender
+                </label>
+
+                <div class="grid w-full gap-3 md:grid-cols-2">
+                    <label for="male"
+                        class="flex items-center justify-between w-full px-4 py-3 bg-white border border-gray-300 rounded-xl cursor-pointer transition hover:border-gray-400 has-[:checked]:border-blue-500 has-[:checked]:ring-2 has-[:checked]:ring-blue-500/20">
+                        <span class="text-sm text-gray-700">Male</span>
+                        <input
+                            [class.border-red-300]="registerForm.get('gender')?.invalid && registerForm.get('gender')?.touched"
+                            id="male" type="radio" name="gender" value="male" formControlName="gender"
+                            class="w-4 h-4 text-blue-600 bg-white cursor-pointer border-gray-300 focus:ring-blue-500">
+                    </label>
+
+                    <label for="female"
+                        class="flex items-center justify-between w-full px-4 py-3 bg-white border border-gray-300 rounded-xl cursor-pointer transition hover:border-gray-400 has-[:checked]:border-blue-500 has-[:checked]:ring-2 has-[:checked]:ring-blue-500/20">
+                        <span class="text-sm text-gray-700">Female</span>
+                        <input
+                            [class.border-red-300]="registerForm.get('gender')?.invalid && registerForm.get('gender')?.touched"
+                            id="female" type="radio" name="gender" value="female" formControlName="gender"
+                            class="w-4 h-4 text-blue-600 bg-white cursor-pointer border-gray-300 focus:ring-blue-500">
+                    </label>
+                </div>
+
+                <!-- alert -->
+                @if (registerForm.get('gender')?.invalid && registerForm.get('gender')?.touched) {
+                <div class="flex items-center gap-1.5 mt-1.5 px-1 text-xs text-red-600" role="alert">
+                    Please choose a gender. You can change who can see this later.
+                </div>
+                }
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label for="password" class="block mb-2 text-sm font-medium text-gray-700">
+                    Password
+                </label>
+
+                <div class="relative">
+                    <input
+                        [class.border-red-300]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
+                        [type]="showPassword ? 'text' : 'password'" id="password" name="password" placeholder="Password"
+                        formControlName="password"
+                        class="block w-full px-3 pe-10 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 shadow-sm outline-none transition placeholder:text-gray-400"
+                        required />
+
+                    <button type="button" (click)="showPassword = !showPassword"
+                        class="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer hover:text-gray-600 transition">
+                        @if (showPassword) {
+                        <svg class="w-4.5 h-4.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        </svg>
+                        } @else {
+                        <svg class="w-4.5 h-4.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                        }
+                    </button>
+                </div>
+
+                <!-- alert -->
+                @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+                <div class="flex items-center gap-1.5 mt-1.5 px-1 text-xs text-red-600" role="alert">
+                    @if(registerForm.get('password')?.hasError('required')){Please enter a password.}
+                    @else if (registerForm.get('password')?.hasError('pattern')){Password must be at least 8
+                    characters and include 1 uppercase, 1 lowercase, 1 number, and 1 special character.}
+                </div>
+                }
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label for="confirm_password" class="block mb-2 text-sm font-medium text-gray-700">
+                    Confirm password
+                </label>
+
+                <div class="relative">
+                    <input
+                        [class.border-red-300]="registerForm.get('rePassword')?.invalid && registerForm.get('rePassword')?.touched"
+                        [type]="showRePassword ? 'text' : 'password'" id="rePassword" name="confirm_password"
+                        placeholder="Confirm Password" formControlName="rePassword"
+                        class="block w-full px-3 pe-10 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 shadow-sm outline-none transition placeholder:text-gray-400"
+                        required />
+
+                    <button type="button" (click)="showRePassword = !showRePassword"
+                        class="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer hover:text-gray-600 transition">
+                        @if (showRePassword) {
+                        <svg class="w-4.5 h-4.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        </svg>
+                        } @else {
+                        <svg class="w-4.5 h-4.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                        }
+                    </button>
+                </div>
+
+                <!-- alert -->
+                @if (registerForm.get('rePassword')?.invalid && registerForm.get('rePassword')?.touched) {
+                <div class="flex items-center gap-1.5 mt-1.5 px-1 text-xs text-red-600" role="alert">
+                    @if(registerForm.get('rePassword')?.hasError('required')){Please confirm your password.}
+                    @else if (registerForm.get('rePassword')?.hasError('mismatch')) {Password do not match.}
+                </div>
+                }
+            </div>
+
+            <!-- Register -->
+            <button type="submit"
+                class="w-full flex items-center justify-center cursor-pointer gap-2 rounded-xl bg-blue-600 py-3 font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] disabled:opacity-70">
+                Create account
+                @if (loading()) {
+                <svg class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                }
+            </button>
+
+            <!-- Login -->
+            <div class="text-center">
+                <span class="text-sm text-gray-500">
+                    Already have an account?
+                </span>
+                <a routerLink="/login" class="ml-1 text-sm font-semibold cursor-pointer text-blue-600 hover:underline">
+                    Login
+                </a>
+            </div>
+
+            @if (msgError) {
+            <div class="flex items-center justify-center gap-2 p-3 text-red-700 bg-red-50 border border-red-200 rounded-xl"
+                role="alert">
+                <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                    stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v3.75m0 3.75h.008v.008H12v-.008ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+                <span class="text-sm">{{ msgError }}</span>
+            </div>
+            }
+        </form>
+
+    </div>
+</div>
